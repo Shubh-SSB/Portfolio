@@ -10,30 +10,25 @@ type ThemeContextType = {
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const STORAGE_KEY = "editorial-portfolio-theme";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme | null;
-    if (savedTheme) {
-      setTimeout(() => {
-        setTheme(savedTheme);
-      }, 0);
-      document.documentElement.classList.toggle("dark", savedTheme === "dark");
-    } else {
-      // Default is dark mode
-      setTimeout(() => {
-        setTheme("dark");
-      }, 0);
-      document.documentElement.classList.add("dark");
-    }
+    const savedTheme = localStorage.getItem(STORAGE_KEY) as Theme | null;
+    const resolvedTheme: Theme = savedTheme === "dark" ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+    const frame = requestAnimationFrame(() => {
+      setTheme(resolvedTheme);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const toggleTheme = () => {
-    const nextTheme = theme === "light" ? "dark" : "light";
+    const nextTheme: Theme = theme === "light" ? "dark" : "light";
     setTheme(nextTheme);
-    localStorage.setItem("theme", nextTheme);
+    localStorage.setItem(STORAGE_KEY, nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
   };
 
